@@ -3,6 +3,7 @@ import { About, Export, Import, Moon, Sun } from "../ui/Icons";
 import Menu from "../ui/Menu";
 
 interface HeaderProps {
+    onHome?: () => void;
     activeTab: 'generator' | 'forms';
     onExport: () => void;
     onImport: () => void;
@@ -11,7 +12,7 @@ interface HeaderProps {
     onImportBulkForm: () => void;
 }
 
-function Header({ activeTab, onExport, onImport, onExportForm, onImportForm, onImportBulkForm }: HeaderProps) {
+function Header({ onHome, activeTab, onExport, onImport, onExportForm, onImportForm, onImportBulkForm }: HeaderProps) {
     const { theme, setTheme, isDarkMode } = useTheme();
     const { borderColor, textPrimary, textSecondary } = theme;
 
@@ -36,7 +37,13 @@ function Header({ activeTab, onExport, onImport, onExportForm, onImportForm, onI
             >
                 {isDarkMode ? <Sun /> : <Moon />}
             </button>
-            <h1 className="text-lg font-semibold">Seed</h1>
+            {onHome ? (
+                <button onClick={onHome} title="Back to home" className="text-lg font-semibold hover:text-blue-500 transition-colors">
+                    Seed
+                </button>
+            ) : (
+                <h1 className="text-lg font-semibold">Seed</h1>
+            )}
             <Menu lists={menuItems} />
         </div>
     );

@@ -6,6 +6,9 @@ import FormFieldRow from './FormFieldRow';
 import BottomSheet from '../bottomsheet';
 import useFormInjector from '../../hooks/useFormInjector';
 import { Plus } from '../ui/Icons';
+import { IS_EXTENSION } from '../../platform';
+
+const WEB_INJECT_LABEL = 'Inject needs the Chrome extension';
 
 let idCounter = 0;
 const newId = () => `field_${Date.now()}_${idCounter++}`;
@@ -24,7 +27,7 @@ function BulkFormCard({ form, theme }: { form: FormDefinition, theme: any }) {
   const { bgSecondary, borderColor, textPrimary, textSecondary } = theme;
   
   const busy = status === 'generating' || status === 'injecting';
-  const canInject = form.mappings.length > 0 && !busy;
+  const canInject = IS_EXTENSION && form.mappings.length > 0 && !busy;
   
   return (
     <div className={`${bgSecondary} border ${borderColor} rounded-xl p-4 flex flex-col gap-3 shadow-sm hover:shadow-md transition-shadow`}>
@@ -56,7 +59,7 @@ function BulkFormCard({ form, theme }: { form: FormDefinition, theme: any }) {
           {busy && (
             <span className="animate-spin inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full" />
           )}
-          {status === 'generating' ? 'Generating data…' : status === 'injecting' ? 'Injecting…' : 'Inject into form'}
+          {!IS_EXTENSION ? WEB_INJECT_LABEL : status === 'generating' ? 'Generating data…' : status === 'injecting' ? 'Injecting…' : 'Inject into form'}
         </button>
       </div>
     </div>
@@ -102,7 +105,7 @@ function Forms({ mappings, setMappings, formName, setFormName, bulkForms = [], s
   // ─── Derived state ─────────────────────────────────────────────────────────
 
   const readyCount = mappings.filter(m => m.selectorValue.trim() && m.parameter).length;
-  const canInject  = readyCount > 0 && status !== 'generating' && status !== 'injecting';
+  const canInject  = IS_EXTENSION && readyCount > 0 && status !== 'generating' && status !== 'injecting';
 
   // ─── Inject button ─────────────────────────────────────────────────────────
 
@@ -123,7 +126,7 @@ function Forms({ mappings, setMappings, formName, setFormName, bulkForms = [], s
         {busy && (
           <span className="animate-spin inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full" />
         )}
-        {busy ? label : canInject ? 'Inject into form' : mappings.length === 0 ? 'Add fields to get started' : `${readyCount} of ${mappings.length} fields ready`}
+        {!IS_EXTENSION ? WEB_INJECT_LABEL : busy ? label : canInject ? 'Inject into form' : mappings.length === 0 ? 'Add fields to get started' : `${readyCount} of ${mappings.length} fields ready`}
       </button>
     );
   };

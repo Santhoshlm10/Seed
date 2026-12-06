@@ -19,7 +19,12 @@ interface Field {
   value: any
 }
 
-const Seed: React.FC = () => {
+interface SeedProps {
+  /** Website only: returns to the welcome page. */
+  onHome?: () => void;
+}
+
+const Seed: React.FC<SeedProps> = ({ onHome }) => {
   const { theme } = useTheme();
   const {
     bgPrimary,
@@ -390,6 +395,7 @@ const Seed: React.FC = () => {
     >
       {/* Header */}
       <Header
+        onHome={onHome}
         activeTab={activeTab}
         onExport={handleExport}
         onImport={handleImport}
